@@ -17,7 +17,7 @@ Identifique quem está falando quando precisar atribuir uma responsabilidade ou 
 | --- | --- |
 | Documentação, testes, refatoração interna ou correção que restaura o comportamento aprovado | Um responsável pode conduzir a tarefa. Resolva as escolhas técnicas locais dentro do escopo. |
 | Mudança relevante de requisitos, arquitetura, interfaces, comportamento em partida ou segurança | Apresente a proposta e suas consequências. Aguarde a concordância de Marcos e Pedro para executar a parte afetada. |
-| Instalação de código no Control Hub pela IA | Exija autorização explícita para a versão a instalar e confirme com o responsável que o robô está disponível. |
+| Instalação de código no Control Hub | O programador que reservou o robô instala a versão manualmente pelo notebook combinado. |
 | Commit, push, PR, merge ou exclusão de branch | Siga as autorizações específicas da seção de Git. |
 
 - Classifique a mudança pelo efeito. Por exemplo, alterar o que um botão faz em partida exige acordo dos dois, mesmo que a alteração ocupe uma linha.
@@ -30,7 +30,7 @@ Identifique quem está falando quando precisar atribuir uma responsabilidade ou 
 Siga na ordem as etapas aplicáveis ao pedido.
 
 1. **Entender.** Examine o que existe, resuma o resultado esperado e identifique conflitos, dependências e decisões pendentes. Uma consulta pode terminar com a resposta.
-2. **Coordenar.** Antes de editar, confira as mudanças locais, o responsável e os arquivos previstos. Use o combinado já registrado pela equipe. Em caso de sobreposição, alinhe a ordem das edições e quem fará a integração. Preserve as mudanças dos dois.
+2. **Coordenar.** Antes de editar, confira as mudanças locais, o responsável e os arquivos previstos. Marcos e Pedro combinam presencialmente a divisão das tarefas, a ordem das edições e quem fará a integração. Em caso de dúvida, pergunte ao programador na conversa atual. Preserve as mudanças dos dois.
 3. **Implementar.** Faça a menor alteração que resolva o pedido. Desenvolva cada subsistema isoladamente quando possível. Combine a integração antes de editar OpModes principais, configurações comuns ou interfaces compartilhadas.
 4. **Validar.** Para documentação, confira conteúdo, coerência e links e peça a revisão dos trechos alterados. Para código, compile quando possível e execute as verificações pertinentes. Informe separadamente o que foi compilado, testado automaticamente, simulado e observado no robô.
 5. **Testar e corrigir.** Quando depender do robô, descreva a ação, o resultado esperado e o que relatar. Aguarde o relato do programador para concluir a validação física. Corrija falhas e repita os testes afetados por cada alteração.
@@ -40,29 +40,37 @@ Siga na ordem as etapas aplicáveis ao pedido.
 
 Use uma cópia independente do projeto em cada notebook, fora de pastas sincronizadas entre eles. Enquanto um programador testa no robô, o outro pode continuar editando, compilando e fazendo testes locais.
 
-### Antes de enviar
+### Antes de atualizar a branch de testes
 
-1. **Reservar o robô.** Combinem diretamente ou no canal da equipe quem conduz o teste e qual notebook fará o envio. Em caso de pedidos simultâneos ou dúvida, aguardem a confirmação da ordem. Um registro visível em apenas um notebook não confirma a disponibilidade do robô.
-2. **Identificar o código.** Identifique a versão pelo notebook, data e sequência, por exemplo `N1-2026-12-23-01`. Associe esse identificador à cópia testada e anote as alterações locais. Se houver Git, inclua a branch e o commit de base. Dê outro identificador à versão alterada.
+Antes de cada atualização da `teste/robo`, pergunte ao programador na conversa atual se a branch está livre e se pode enviar a versão. Adapte a pergunta à conversa.
+
+> A `teste/robo` está livre? Posso enviar essa versão pra lá?
+
+Aguarde a confirmação de disponibilidade e a autorização para enviar a versão. Se a branch estiver em uso ou reservada, aguarde a liberação. Os programadores combinam a troca presencialmente. Antes do envio, confira se a branch remota mudou desde a última consulta. Se mudou, revise as diferenças com o programador antes de prosseguir.
+
+### Antes de instalar no Control Hub
+
+1. **Reservar o robô.** Combinem presencialmente quem conduz o teste e qual notebook fará o envio. A reserva do robô é independente da liberação da branch.
+2. **Identificar o código.** No notebook reservado, confira o commit escolhido da `teste/robo` e verifique se há alterações locais que afetem a compilação. Para validar esse commit, compile a partir de uma cópia limpa dele. Em testes locais sem Git, identifique a cópia pelo notebook, data e sequência, por exemplo `N1-2026-12-23-01`.
 3. **Conferir o teste.** Confirme com o programador o OpMode, a configuração e o resultado esperado. Se a versão instalada já for a desejada, use-a. Antes de um novo envio, confirme que o OpMode anterior foi encerrado e que a equipe preservou o código que deseja recuperar depois.
 
 ### Durante o teste
 
-- Use apenas o notebook reservado para enviar código. O responsável pelo teste coordena as configurações e inicia os OpModes pelo Driver Hub. O outro programador aguarda a liberação antes de enviar código ou alterar configurações no robô. Qualquer pessoa pode interromper o teste por segurança.
-- Confirme o resultado do envio antes de iniciar o OpMode. Se o envio falhar ou a versão instalada ficar incerta, interrompa a sequência. Confirme a versão ou faça um novo envio autorizado e verificado antes de testar.
-- Registre versão, responsável, OpMode, resultado esperado, resultado observado e pendências. Diferencie teste aprovado, reprovado, interrompido e pendente.
+- O responsável pelo teste instala manualmente a versão pelo notebook reservado e inicia os OpModes pelo Driver Hub. O outro programador aguarda a liberação antes de enviar código ou alterar configurações no robô. Qualquer pessoa pode interromper o teste por segurança.
+- Confirme o resultado da instalação antes de iniciar o OpMode. Se o envio falhar ou houver dúvida sobre a versão instalada, aguarde até que o responsável confirme a versão ou refaça e verifique a instalação manualmente.
+- Registre o commit instalado (ou o identificador local), o responsável, o OpMode, o resultado esperado, o observado e as pendências. Diferencie teste aprovado, reprovado, interrompido e pendente. Se a `teste/robo` avançar, o resultado vale apenas para a versão que rodou no robô.
 
 ### Ao liberar o robô
 
-Encerre o OpMode e confirme que o robô está em condição segura. Informe ao próximo responsável a versão instalada, as alterações de configuração, o resultado e as pendências. Avise explicitamente se o robô está **livre** ou **bloqueado**. Se houver risco pendente, mantenha o bloqueio até a verificação. O próximo responsável confirma a versão antes de testar.
+Encerre o OpMode e confirme que o robô está em condição segura. Informe ao próximo responsável a versão instalada, as alterações de configuração, o resultado e as pendências. Avise se o robô está **livre** ou **bloqueado** e se a `teste/robo` já pode receber outra versão. Se houver risco pendente, mantenha o bloqueio do robô até a verificação. O próximo responsável confirma a versão antes de testar.
 
 Exemplo fictício de troca de responsável
 
-> **Robô livre.** Versão `N1-2026-12-23-01` instalada. Testei o OpMode `TesteIntake`. O motor parou ao soltar o botão, como esperado. Encerrei o OpMode. Configuração original. Falta testar a integração com a outra alteração.
+> **Robô e branch livres.** Instalei o commit `a1b2c3d` da `teste/robo`. Testei o OpMode `TesteIntake`. O motor parou ao soltar o botão, como esperado. Encerrei o OpMode. Configuração original. Falta testar a integração com a outra alteração.
 
 ### Teste de integração
 
-Enviar o código do segundo notebook pode substituir a versão testada pelo primeiro. Para testar as duas mudanças juntas, o responsável pela integração reúne as alterações em uma única cópia, resolve os conflitos com os envolvidos, compila e identifica a nova versão. Reserve o robô e teste a interação entre os subsistemas nessa versão. Registre o resultado da integração separadamente dos testes individuais.
+Para testar duas mudanças juntas, o responsável pela integração reúne as alterações combinadas na `teste/robo` após a liberação da branch. Resolva conflitos com os envolvidos, compile o commit resultante e teste a interação entre os subsistemas no robô. Registre o resultado da integração separadamente dos testes individuais.
 
 ## Segurança do robô e regras da FIRST
 
@@ -75,10 +83,21 @@ Enviar o código do segundo notebook pode substituir a versão testada pelo prim
 
 O trabalho local pode começar sem repositório. Use as instruções de Git quando houver um repositório local e as de GitHub quando houver um remoto configurado.
 
+### Caminho até a main
+
+Para mudanças que exigem validação física, siga **branch da tarefa → `teste/robo` → teste no robô → PR para a `main`**.
+
+- Desenvolva e valide localmente na branch da tarefa. Use a `teste/robo` compartilhada para reunir apenas as mudanças que a equipe combinou testar juntas.
+- Se o teste falhar, corrija na branch da tarefa, confirme novamente a disponibilidade da `teste/robo` e repita os testes afetados na nova versão.
+- Após a aprovação no robô, identifique no PR o commit testado e os resultados. Se a `teste/robo` já tiver avançado, abra o PR a partir de uma branch criada no commit validado.
+- Mudanças que dispensam teste físico, como ajustes de documentação, seguem da branch da tarefa para o PR após as verificações aplicáveis.
+
+### Autorizações e integração
+
 - Antes de editar e antes de integrar, confira a branch ativa e as alterações locais. Consulte a `main` remota e compare as mudanças quando ela existir. Informe falhas de consulta. Se houver conflito que exija escolher entre mudanças, preserve as duas e peça a decisão do responsável.
 - Trabalhe em branch da tarefa e integre por Pull Request (PR) para a `main`. Trabalhar ou publicar diretamente na `main` exige autorização expressa para a tarefa. Em um remoto vazio, confirme o conteúdo inicial e peça autorização antes de criar a `main`.
-- Exija autorização explícita para **commit**, **push** e **abertura de PR**. Uma mensagem pode abranger várias ações se as listar. Quando autorizado, use um PR em rascunho para revisão antecipada e indique os testes pendentes.
-- Para o **merge**, exija autorização expressa separada para o PR e a versão revisada. Confira os acordos exigidos, a revisão e os testes aplicáveis, inclusive os físicos. Se a versão mudar, reavalie o impacto e confirme o que a autorização cobre antes de integrar.
+- Exija autorização explícita para **commit**, **push** e **abertura de PR**. Uma mensagem pode abranger várias ações se as listar. Para revisão antecipada, quando autorizada, use um PR em rascunho e indique os testes pendentes.
+- Para o **merge**, exija autorização expressa separada para o PR e a versão revisada. Confira os acordos exigidos, a revisão e os testes aplicáveis. Compare o conteúdo proposto para a `main` com a versão validada. Se novas alterações ou a integração afetarem o comportamento testado, repita os testes afetados e atualize o PR antes do merge. Confirme que a autorização cobre a versão final.
 - A exigência de autorização específica para operações destrutivas inclui `git reset --hard`, `git clean -fd` e `git push --force`. Reescrever o histórico compartilhado da `main` exige também acordo dos dois.
 - Ao encerrar, confira separadamente as branches local e remota, o estado do PR, os testes e o trabalho pendente. Solicite autorização para excluir cada cópia, indicando nome e local. Para descartar trabalho sem merge, descreva o que será perdido e obtenha confirmação expressa. Preserve as branches com revisão, teste ou trabalho de outra pessoa em andamento. Confirme cada exclusão realizada.
 
@@ -90,6 +109,8 @@ O trabalho local pode começar sem repositório. Use as instruções de Git quan
 - Agrupe mudanças relacionadas. No PR, descreva a alteração, a versão testada, os resultados e as pendências. Vincule a Issue quando existir.
 
 ## Discord, quando configurado
+
+Use o Discord apenas para avisos dos webhooks.
 
 - Em `#aprovacoes`, registre os acordos declarados e as autorizações recebidas para commit, push, abertura de PR ou merge. Reúna as aprovações da mesma solicitação em um aviso com **Ação ou decisão**, **Quem confirmou**, **Escopo aprovado** e **Referências**. Indique o que ainda depende de autorização. Verifique a execução no Git ou no GitHub.
 - Em `#alertas-criticos`, avise sobre incidentes ou mudanças relevantes de acesso, segurança ou integridade do projeto, como exposição de credenciais, exclusão do repositório ou alteração direta da `main`. Informe **Evento**, **Impacto**, **Estado**, **Próximo passo** e **Referências**. Separe fatos e suspeitas e atualize o aviso quando o estado mudar.
