@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa dos controles · Escorpião</title>
+<style>
+:root{color-scheme:dark;--bg:#10141a;--panel:#1a212a;--edge:#3e4d5e;--muted:#abb9c8;--ink:#f1f6fa;--accent:#aef2ce}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:1rem/1.45 "Segoe UI",system-ui,sans-serif}
+main{max-width:1110px;margin:auto;padding:clamp(16px,4vw,48px)}h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.06;margin:.35rem 0}h2{margin:0 0 .75rem}
+p{margin:.5rem 0 1rem}.muted,small{color:var(--muted)}
+.tabs,.actions{display:flex;flex-wrap:wrap;gap:.6rem;margin:1rem 0}
+button,select,input,textarea{font:inherit;color:inherit;border:1px solid var(--edge);border-radius:8px;background:#131a22;padding:.45rem .65rem}
+button{cursor:pointer}button:disabled{opacity:.5;cursor:default}button[aria-pressed=true],.primary{background:var(--accent);color:#13251d;border-color:var(--accent);font-weight:650}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.layout{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:1rem}
+.panel{border:1px solid var(--edge);background:var(--panel);border-radius:14px;padding:1rem;min-width:0}
+.editor label{display:grid;gap:.3rem;margin:.75rem 0}.editor select,.editor input{width:100%}
+.board{max-width:630px;margin:auto;position:relative;aspect-ratio:800/455;border-radius:10px;background:radial-gradient(ellipse at 50% 40%,#314352,#17202a 76%);isolation:isolate;container-type:inline-size}
+.board svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.control{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-50%);padding:0;display:grid;place-items:center;background:linear-gradient(#333d48,#151b23 84%);border:1px solid #66717e;border-radius:6px;box-shadow:inset 0 1px #ffffff25,0 2px 2px #0009;color:#dde8ee;font-size:clamp(.62rem,2.5cqw,.95rem);line-height:1;white-space:nowrap}
+.control.face{width:6.2%;aspect-ratio:1;border-radius:50%;font-size:clamp(.8rem,4cqw,1.55rem)}
+.control[data-control=triangle]{color:#84e9ba}.control[data-control=circle]{color:#ff99aa}.control[data-control=square]{color:#eeb1e9}.control[data-control=cross]{color:#aac7ff}
+.control.dpad{width:5.8%;aspect-ratio:1;border-color:#4a5968;font-size:clamp(.65rem,2.8cqw,1.05rem)}
+.control[data-control=up]{border-radius:6px 6px 38% 38%}
+.control[data-control=down]{border-radius:38% 38% 6px 6px}
+.control[data-control=left]{border-radius:6px 38% 38% 6px}
+.control[data-control=right]{border-radius:38% 6px 6px 38%}
+.control.center{width:7.5%;height:6.7%;font-size:clamp(.46rem,1.9cqw,.71rem)}
+.control.stick{width:12%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 29%,#505862,#313841 55%,#171c22 88%);border:2px solid #69737b;box-shadow:inset 0 0 0 3px #20262d,0 5px 8px #000a}
+.control.shoulder{width:15%;height:8.5%;border-radius:14px 14px 5px 5px}
+.control[data-control=l1],.control[data-control=r1]{width:17%;height:8.8%}
+.control.axis{width:5.4%;height:6.3%;background:#18232c;border-color:#59707a}
+.control.mapped{border-color:#aef2ceaa}
+.control:hover,.control:focus-visible{border-color:var(--accent);filter:brightness(1.22)}
+.control[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:#13251d;box-shadow:0 0 0 3px #aef2ce31}
+.controls-list{margin-top:1rem}.rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.35rem;padding-top:.65rem}
+.rows button{text-align:left;font-size:.87rem;overflow-wrap:anywhere}
+.chips{margin:.8rem 0;color:var(--muted);font-size:.9rem}.chips strong{color:var(--ink)}
+.export{margin-top:1rem}textarea{width:100%;min-height:12rem;resize:vertical}
+[hidden]{display:none!important}
+@media(max-width:760px){.layout{grid-template-columns:1fr}}
+@media(max-width:450px){.panel{padding:.68rem}}
+</style>
+<main>
+  <header>
+    <h1>Mapeamento dos controles</h1>
+    <p class="muted">Escolha o piloto ou o operador e clique em um botão ou eixo do controle de PS3 para atribuir uma função. O rascunho é salvo neste navegador.</p>
+  </header>
+  <nav class="tabs" aria-label="Perfil de controle">
+    <button type="button" id="pilot">Controle 1 · Piloto</button>
+    <button type="button" id="operator">Controle 2 · Operador</button>
+  </nav>
+  <div class="layout">
+    <section class="panel" aria-label="Controle de PS3">
+      <div class="board" id="board">
+        <svg viewBox="0 0 800 455" aria-hidden="true">
+          <defs>
+            <linearGradient id="shell" x2="0" y2="1" gradientUnits="objectBoundingBox">
+              <stop stop-color="#4b5866"/><stop offset=".35" stop-color="#293541"/><stop offset="1" stop-color="#141e27"/>
+            </linearGradient>
+            <linearGradient id="lobe" x2="0" y2="1" gradientUnits="objectBoundingBox">
+              <stop stop-color="#354351"/><stop offset="1" stop-color="#202a35"/>
+            </linearGradient>
+            <radialGradient id="well">
+              <stop offset=".65" stop-color="#101820"/><stop offset="1" stop-color="#3a4855"/>
+            </radialGradient>
+            <linearGradient id="gripTint">
+              <stop stop-color="#101820"/><stop offset="1" stop-color="#364350"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="400" cy="421" rx="332" ry="15" fill="#0b1118" opacity=".48"/>
+          <path d="M93 88 104 38Q109 14 135 14H195Q221 14 226 38L237 88M563 88 574 38Q579 14 605 14H665Q691 14 696 38L707 88" fill="#1b2631" stroke="#526171" stroke-width="2"/>
+          <path d="M276 106Q233 78 170 78C99 78 53 124 51 183L37 339C33 390 53 426 95 431C130 435 154 419 171 387L203 325C219 309 237 305 261 322C284 341 310 348 339 339L365 322H435L461 339C490 348 516 341 539 322C563 305 581 309 597 325L629 387C646 419 670 435 705 431C747 426 767 390 763 339L749 183C747 124 701 78 630 78Q567 78 524 106Z" fill="url(#shell)" stroke="#778492" stroke-width="2"/>
+          <path d="M52 209 39 341Q34 416 93 425Q136 431 164 384L206 298Z" fill="url(#gripTint)" opacity=".60"/>
+          <path d="M52 209 39 341Q34 416 93 425Q136 431 164 384L206 298Z" fill="url(#gripTint)" opacity=".60" transform="translate(800 0) scale(-1 1)"/>
+          <path d="M62 292 52 351Q48 399 80 413M738 292 748 351Q752 399 720 413" fill="none" stroke="#96a7b6" stroke-opacity=".15" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="172" cy="185" r="105" fill="url(#lobe)" stroke="#748392" stroke-width="2"/>
+          <circle cx="628" cy="185" r="105" fill="url(#lobe)" stroke="#748392" stroke-width="2"/>
+          <path d="M146 111H198V160H246V210H198V259H146V210H98V160H146Z" fill="#171f28" stroke="#495663" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="628" cy="185" r="78" fill="#19232d" stroke="#435160" stroke-width="2"/>
+          <path d="M281 112H519M367 315H433" fill="none" stroke="#8b9aa8" stroke-opacity=".38" stroke-width="2"/>
+          <text x="400" y="145" text-anchor="middle" fill="#ddedf3" font-size="18" font-family="system-ui,sans-serif" font-weight="700" letter-spacing="3">SKYNERD</text>
+          <circle cx="400" cy="236" r="24" fill="#151e28" stroke="#657583" stroke-width="2"/>
+          <path d="M389 244 400 225 411 244M394 238H406" fill="none" stroke="#aef2ce" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="306" cy="285" r="72" fill="url(#well)" stroke="#748392" stroke-width="2"/>
+          <circle cx="494" cy="285" r="72" fill="url(#well)" stroke="#748392" stroke-width="2"/>
+          <path d="M260 354a58 58 0 0 0 92 0M448 354a58 58 0 0 0 92 0" fill="none" stroke="#78909d" stroke-width="1.5" stroke-opacity=".6"/>
+        </svg>
+      </div>
+      <details class="controls-list">
+        <summary>Ver entradas e funções atribuídas</summary>
+        <div class="rows" id="rows"></div>
+      </details>
+    </section>
+    <section class="panel editor" aria-labelledby="selected">
+      <label>Nome do driver <input id="driver" placeholder="Opcional"></label>
+      <h2 id="selected"></h2>
+      <label>Função <select id="action"></select></label>
+      <label id="customField" hidden>Nome da função <input id="custom" placeholder="Descreva a função"></label>
+      <label id="gestureField">Acionamento <select id="gesture"></select></label>
+      <p class="muted" id="hint"></p>
+      <div class="chips" id="duplicates" role="status"></div>
+      <details class="chips">
+        <summary id="missingCount"></summary>
+        <ul id="missing"></ul>
+      </details>
+    </section>
+  </div>
+  <section class="panel export">
+    <h2>Exportar o mapa</h2>
+    <div class="actions">
+      <button type="button" class="primary" id="download">Baixar controles.md</button>
+      <button type="button" id="copy">Copiar Markdown</button>
+    </div>
+    <label>Prévia dos dois controles <textarea id="output" readonly></textarea></label>
+    <p class="muted" id="status" role="status"></p>
+  </section>
+</main>
+<script>
+const inputs = [
+  ["l2","L2",165,36,"shoulder"],["r2","R2",635,36,"shoulder"],["l1","L1",165,74,"shoulder"],["r1","R1",635,74,"shoulder"],
+  ["up","D-pad ↑",172,141,"dpad","↑"],["left","D-pad ←",128,185,"dpad","←"],["right","D-pad →",216,185,"dpad","→"],["down","D-pad ↓",172,229,"dpad","↓"],
+  ["triangle","Triângulo",628,137,"face","△"],["square","Quadrado",580,185,"face","□"],["circle","Círculo",676,185,"face","○"],["cross","X",628,233,"face","✕"],
+  ["select","Select",350,183,"center"],["start","Start",450,183,"center"],
+  ["l3","L3 · Pressionar analógico esquerdo",306,285,"stick","L3"],["r3","R3 · Pressionar analógico direito",494,285,"stick","R3"],
+  ["leftX","Analógico esquerdo · Horizontal",280,372,"axis","↔"],["rightX","Analógico direito · Horizontal",468,372,"axis","↔"],
+  ["leftY","Analógico esquerdo · Vertical",332,372,"axis","↕"],["rightY","Analógico direito · Vertical",520,372,"axis","↕"]
+].map(([id,label,x,y,style="",face=label])=>({id,label,x,y,style,face}));
+const actions = {
+  "Direção": [
+    ["forward","Translação para frente e para trás","axis"],["strafe","Translação para esquerda e direita","axis"],
+    ["turn","Giro do chassi","axis"],["driveMode","Alternar Field-Centric e Robot-Centric","long"],
+    ["zeroHeading","Recalibrar a frente do campo","tap"],["precision","Modo de precisão","hold"],
+    ["assist","Giro assistido do chassi","hold"]
+  ],
+  "Coletor e torreta": [
+    ["intake","Coletar","hold"],["reverse","Expelir / inverter o coletor","hold"],
+    ["turret","Giro manual da torreta","axis"],["aim","Mira automática pela webcam","hold"]
+  ],
+  "Lançador": [
+    ["fire","Solicitar lançamento ou sequência","hold"],["hood","Alternar o preset do capô","tap"],
+    ["presetUp","Selecionar próximo preset de RPM","tap"],["presetDown","Selecionar preset anterior de RPM","tap"],
+    ["rpmUp","Aumentar o RPM manualmente","tap"],["rpmDown","Reduzir o RPM manualmente","tap"],
+    ["rpmTrim","Ajustar o RPM pelo analógico","axis"]
+  ]
+};
+const gestures = {
+  axis:"Movimento do eixo", tap:"Ao pressionar uma vez", hold:"Enquanto estiver pressionado",
+  long:"Uma vez após segurar 2 segundos", release:"Ao soltar", double:"Ao pressionar duas vezes"
+};
+const expected = {
+  pilot:["forward","strafe","turn","driveMode","zeroHeading","precision","assist"],
+  operator:["intake","reverse","turret","aim","fire","hood","presetUp","presetDown","rpmUp","rpmDown"]
+};
+const profiles = {pilot:"Controle 1 — Piloto",operator:"Controle 2 — Operador"};
+const inputById = Object.fromEntries(inputs.map(item=>[item.id,item]));
+const actionById = Object.fromEntries(Object.values(actions).flat().map(([id,label,gesture])=>[id,{label,gesture}]));
+const initial = {
+  role:"pilot", selected:{pilot:"triangle",operator:"r2"}, names:{pilot:"",operator:""},
+  maps:{
+    pilot:{rightY:{action:"forward",gesture:"axis"},rightX:{action:"strafe",gesture:"axis"},leftX:{action:"turn",gesture:"axis"},
+      r1:{action:"precision",gesture:"hold"},triangle:{action:"driveMode",gesture:"long"}},
+    operator:{r1:{action:"intake",gesture:"hold"},l1:{action:"reverse",gesture:"hold"},rightX:{action:"turret",gesture:"axis"},r2:{action:"fire",gesture:"hold"}}
+  }
+};
+const key = "skynerd-controles-v1";
+const el = id => document.getElementById(id);
+let state=structuredClone(initial);
+try {
+  const saved=JSON.parse(localStorage.getItem(key));
+  if(saved?.maps?.pilot && saved.maps.operator) state=saved;
+} catch {}
+const boardButtons={};
+const listButtons={};
+
+function pick(id, focus=false){
+  state.selected[state.role]=id;
+  render();
+  save();
+  if(focus) el("action").focus({preventScroll:true});
+}
+for(const input of inputs){
+  const button=document.createElement("button");
+  button.type="button";
+  button.className="control "+input.style;
+  button.textContent=input.face;
+  button.style.setProperty("--x",input.x/8+"%");
+  button.style.setProperty("--y",input.y/4.55+"%");
+  button.onclick=()=>pick(input.id,true);
+  button.dataset.control=input.id;
+  el("board").append(button);
+  boardButtons[input.id]=button;
+  const row=document.createElement("button");
+  row.type="button";
+  row.onclick=()=>pick(input.id,true);
+  el("rows").append(row);
+  listButtons[input.id]=row;
+}
+
+el("action").add(new Option("Sem função",""));
+for(const [group,entries] of Object.entries(actions)){
+  const options=document.createElement("optgroup");
+  options.label=group;
+  for(const [id,label] of entries) options.append(new Option(label,id));
+  el("action").append(options);
+}
+el("action").add(new Option("Outra função…","custom"));
+for(const [id,label] of Object.entries(gestures)) el("gesture").add(new Option(label,id));
+
+function labelFor(binding){
+  if(!binding?.action) return "";
+  if(binding.action==="custom") return binding.note?.trim() || "Outra função [A descrever]";
+  return actionById[binding.action]?.label || "";
+}
+function ruleFor(input,binding){
+  return binding?.gesture || (input.style==="axis" ? "axis" : actionById[binding?.action]?.gesture || "tap");
+}
+function save(){
+  try {localStorage.setItem(key,JSON.stringify(state));}
+  catch {el("status").textContent="O navegador não guardou o rascunho. Baixe o Markdown para salvar suas escolhas.";}
+}
+function cell(text){
+  return String(text||"").replace(/[\r\n]+/g," ").replaceAll("|","\\|").replace(/[<>]/g,value=>value==="<"?"&lt;":"&gt;");
+}
+function markdown(){
+  const lines=["# Mapeamento dos controles do Escorpião","","Proposta para revisão de Marcos e Pedro.",""];
+  for(const [role,title] of Object.entries(profiles)){
+    lines.push("## "+title,"");
+    if(state.names[role].trim()) lines.push("**Driver:** "+cell(state.names[role].trim()),"");
+    lines.push("| Entrada | Função | Acionamento |","| --- | --- | --- |");
+    for(const input of inputs){
+      const binding=state.maps[role][input.id];
+      const label=labelFor(binding);
+      if(label) lines.push("| "+cell(input.label)+" | "+cell(label)+" | "+cell(gestures[ruleFor(input,binding)])+" |");
+    }
+    if(!inputs.some(input=>labelFor(state.maps[role][input.id]))) lines.push("| — | Sem atribuições | — |");
+    const missing=expected[role].filter(id=>!Object.values(state.maps[role]).some(binding=>binding.action===id));
+    if(missing.length) lines.push("","**A definir:** "+missing.map(id=>actionById[id].label).join("; ")+".");
+    lines.push("");
+  }
+  return lines.join("\n");
+}
+function render(){
+  const {role}=state;
+  const id=state.selected[role];
+  const input=inputById[id];
+  const map=state.maps[role];
+  const binding=map[id] || {};
+  for(const profile of Object.keys(profiles)) el(profile).setAttribute("aria-pressed",String(role===profile));
+  if(el("driver").value!==state.names[role]) el("driver").value=state.names[role];
+  for(const entry of inputs){
+    const label=labelFor(map[entry.id]);
+    const button=boardButtons[entry.id];
+    button.classList.toggle("mapped",Boolean(label));
+    button.setAttribute("aria-pressed",String(entry.id===id));
+    button.setAttribute("aria-label",entry.label+(label?" · "+label:" · Sem função"));
+    button.title=entry.label+(label?" · "+label:"");
+    listButtons[entry.id].textContent=entry.label+" · "+(label||"Sem função");
+    listButtons[entry.id].setAttribute("aria-pressed",String(entry.id===id));
+  }
+  el("selected").textContent=input.label;
+  el("action").value=binding.action||"";
+  el("customField").hidden=binding.action!=="custom";
+  if(el("custom").value!==(binding.note||"")) el("custom").value=binding.note||"";
+  el("gestureField").hidden=!binding.action;
+  el("gesture").value=ruleFor(input,binding);
+  const assigned=actionById[binding.action];
+  const axisMismatch=assigned && (assigned.gesture==="axis")!==(input.style==="axis");
+  el("hint").textContent=axisMismatch
+    ? "Esta função costuma usar "+(assigned.gesture==="axis"?"um eixo analógico":"um botão")+". Registre a combinação se quiser discutir uma adaptação."
+    : input.style==="axis" ? "Cada eixo do analógico pode ter sua própria função." : "";
+  const duplicate=labelFor(binding) ? inputs.filter(entry=>entry.id!==id && labelFor(map[entry.id])===labelFor(binding)) : [];
+  el("duplicates").textContent=duplicate.length ? "A mesma função também está em "+duplicate.map(entry=>entry.label).join(", ")+ "." : "";
+  const missing=expected[role].filter(action=>!Object.values(map).some(entry=>entry.action===action));
+  el("missingCount").textContent=missing.length ? missing.length+" funções do perfil a definir" : "Funções previstas atribuídas";
+  el("missing").replaceChildren(...missing.map(action=>{
+    const item=document.createElement("li");
+    item.textContent=actionById[action].label;
+    return item;
+  }));
+  el("output").value=markdown();
+}
+function editBinding(change){
+  const id=state.selected[state.role];
+  const map=state.maps[state.role];
+  change(map,id);
+  render();
+  save();
+}
+for(const role of Object.keys(profiles)) el(role).onclick=()=>{state.role=role;render();save();};
+el("driver").oninput=event=>{state.names[state.role]=event.target.value;el("output").value=markdown();save();};
+el("action").onchange=event=>{
+  const action=event.target.value;
+  editBinding((map,id)=>{
+    if(!action){delete map[id];return;}
+    map[id]={action,gesture:ruleFor(inputById[id],{action})};
+  });
+  if(action==="custom") el("custom").focus();
+};
+el("gesture").onchange=event=>editBinding((map,id)=>{map[id].gesture=event.target.value;});
+el("custom").oninput=event=>editBinding((map,id)=>{map[id].note=event.target.value;});
+el("download").onclick=()=>{
+  const url=URL.createObjectURL(new Blob([markdown()],{type:"text/markdown;charset=utf-8"}));
+  const link=document.createElement("a");
+  link.href=url;
+  link.download="controles.md";
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  el("status").textContent="Markdown preparado para download.";
+};
+el("copy").onclick=async()=>{
+  try{
+    await navigator.clipboard.writeText(markdown());
+    el("status").textContent="Markdown copiado.";
+  }catch{
+    el("output").focus();
+    el("output").select();
+    el("status").textContent=document.execCommand("copy")?"Markdown copiado.":"Use Ctrl+C para copiar o texto selecionado.";
+  }
+};
+render();
+</script>
