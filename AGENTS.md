@@ -9,6 +9,12 @@ A equipe tem **dois notebooks, um Control Hub e um Driver Hub**. Os dois program
 - Mantenha o estado do projeto e a divisão de tarefas na documentação da equipe. Distinga decisões confirmadas, propostas, hipóteses e pendências. Se ainda faltar um local de registro, proponha `docs/projeto.md`.
 - Trate requisitos, mecanismos, sensores, nomes de hardware e limites como pendentes até a confirmação da equipe. Pergunte apenas pelo que afeta a tarefa e avance nas partes independentes.
 
+## Referências do robô
+
+- Consulte [docs/robot.md](docs/robot.md) para os comandos e as tarefas de desenvolvimento.
+- Para tarefas que envolvam mecânica, componentes ou espaço de montagem, leia primeiro [docs/cad.md](docs/cad.md). Use as medidas, os identificadores e as pendências já registrados. Abra o [modelo FreeCAD](cad/RoboEscorpiao_v3.FCStd) quando a versão ou o hash mudar, ou quando a tarefa exigir um detalhe ausente no resumo. Diferencie o que está modelado do que a equipe confirmou no robô físico.
+- Use [tools/controles.html](tools/controles.html) no navegador para elaborar propostas de mapeamento de botões. Os mapas exportados são propostas até o acordo da equipe.
+
 ## Decisões e autorizações
 
 Identifique quem está falando quando precisar atribuir uma responsabilidade ou registrar uma aprovação. Se houver dúvida, pergunte se é Marcos, Pedro ou outra pessoa.
