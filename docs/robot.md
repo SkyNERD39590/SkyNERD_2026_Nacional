@@ -147,6 +147,16 @@
 - Configurar a leitura dos encoders e o acionamento dos dois motores que compartilham o eixo. Usar o controle de velocidade do SDK com RPM-alvo fixo como referência para comparar as outras estratégias.
 - Calibrar a faixa de prontidão, o tempo mínimo na faixa e a recuperação entre peças a partir da velocidade medida.
 
+### Pré-aceleração do lançador
+
+**Responsável:** A definir
+
+**Complexidade:** Média
+
+- Proposta para validação da equipe. No primeiro TeleOp, iniciar a aceleração ao pressionar R2. A alimentação continua condicionada à prontidão da roda e do capô. Ao soltar R2, cancelar novas liberações.
+- Depois de validar a visão, avaliar a pré-aceleração com a assistência armada e a tag da CELL alvo detectada de forma estável. A tag pode iniciar a rotação da roda. O comando de alimentação continua no R2.
+- Medir o tempo do pedido até a primeira peça, conferir o cancelamento ao soltar R2 e observar a resposta a perdas breves da tag. Definir com a equipe quanto tempo manter o RPM após soltar R2 ou perder a tag.
+
 ### Modo de calibração e gráficos do lançador
 
 **Responsável:** A definir
